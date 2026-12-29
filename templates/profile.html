@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — Spendly{% endblock %}
+
+{% block content %}
+
+<section class="dash">
+    <div class="dash-inner">
+
+        {# ---------- flash messages (spec 06 — filter errors surface here) ---------- #}
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        <div class="dash-flash">
+            {% for message in messages %}
+            <div class="dash-flash-msg">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        {# ---------- header row ---------- #}
+        <div class="dash-head reveal d1">
+            <div>
+                <h1 class="dash-title">Welcome back, {{ session.get('name', 'friend') }}</h1>
+                <p class="dash-sub">Your spending for <strong>{{ month_label }}</strong></p>
+            </div>
+            <a href="{{ url_for('add_expense') }}" class="btn-primary dash-head-add">+ Add expense</a>
+        </div>
+
+        {# ---------- date filter bar (spec 06) ---------- #}
+        <div class="dash-filter reveal d2">
+            <div class="dash-filter-presets">
+                {% for p in presets %}
+                <a href="{{ p.url }}"
+                   class="dash-filter-preset{% if active_filter == p.key %} is-active{% endif %}">{{ p.label }}</a>
+                {% endfor %}
+            </div>
+            <form class="dash-filter-custom{% if active_filter == 'custom' %} is-active{% endif %}"
+                  method="get" action="{{ url_for('profile') }}">
+                <input type="date" name="date_from" value="{{ date_from or '' }}">
+                <span class="dash-filter-sep">to</span>
+                <input type="date" name="date_to" value="{{ date_to or '' }}">
+                <button type="submit" class="dash-filter-apply">Apply</button>
+            </form>
+        </div>
+
+        {# ---------- stat tiles ---------- #}
+        <div class="dash-tiles reveal d3">
+            <div class="dash-tile">
+                <span class="dash-tile-label">{{ range_label or "This month" }}</span>
+                <span class="dash-tile-value"
+                      data-countup="{{ month_total|round(2) }}"
+                      data-prefix="₹"
+                      data-decimals="2">₹{{ "{:,.2f}".format(month_total) }}</span>
+                <span class="dash-tile-meta">{{ month_count }} expense{{ "s" if month_count != 1 }}</span>
+            </div>
+            <div class="dash-tile">
+                <span class="dash-tile-label">All time</span>
+                <span class="dash-tile-value dash-tile-value-soft"
+                      data-countup="{{ all_time_total|round(2) }}"
+                      data-prefix="₹"
+                      data-decimals="2">₹{{ "{:,.2f}".format(all_time_total) }}</span>
+                <span class="dash-tile-meta">across your whole history</span>
+            </div>
+        </div>
+
+        <div class="dash-grid">
+
+            {# ---------- category breakdown ---------- #}
+            <div class="dash-card reveal d4">
+                <h2 class="dash-card-title">Spending by category</h2>
+                <p class="dash-card-sub">{{ range_label or month_label }}</p>
+                {% if month_total_is_zero %}
+                <p class="dash-empty">No spending in this period yet.</p>
+                {% endif %}
+                <div class="dash-cats">
+                    {% for c in categories %}
+                    <div class="dash-cat-row">
+                        <span class="dash-cat-name">{{ c.name }}</span>
+                        <div class="dash-cat-track">
+                            <div class="dash-cat-bar"
+                                 style="width: {{ c.pct }}%; background: var({{ c.color }})"></div>
+                        </div>
+                        <span class="dash-cat-amt">₹{{ "{:,.2f}".format(c.total) }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            {# ---------- 6-month trend ---------- #}
+            <div class="dash-card reveal d5">
+                <h2 class="dash-card-title">Last 6 months</h2>
+                <p class="dash-card-sub">Monthly totals</p>
+                <div class="dash-trend">
+                    {% for m in trend %}
+                    <div class="dash-trend-col">
+                        <div class="dash-trend-bar" style="height: {{ m.pct }}%">
+                            <span class="dash-trend-amt">₹{{ "{:,.0f}".format(m.total) }}</span>
+                        </div>
+                        <span class="dash-trend-label">{{ m.label }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        {# ---------- recent transactions ---------- #}
+        <div class="dash-card reveal d6">
+            <h2 class="dash-card-title">Recent transactions</h2>
+            <p class="dash-card-sub">Latest 8 expenses</p>
+            {% if recent %}
+            <ul class="dash-transactions">
+                {% for e in recent %}
+                <li class="dash-tx">
+                    <div class="dash-tx-main">
+                        <span class="dash-tx-desc">{{ e.description or "—" }}</span>
+                        <span class="dash-tx-cat">{{ e.category }}</span>
+                    </div>
+                    <span class="dash-tx-date">{{ e.date }}</span>
+                    <span class="dash-tx-amt">₹{{ "{:,.2f}".format(e.amount) }}</span>
+                    <span class="dash-tx-actions">
+                        <a href="{{ url_for('edit_expense', id=e.id) }}">Edit</a>
+                        <form method="POST"
+                              action="{{ url_for('delete_expense', id=e.id) }}"
+                              class="dash-tx-del">
+                            <button type="submit">Delete</button>
+                        </form>
+                    </span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="dash-empty">No expenses yet — add your first one.</p>
+            {% endif %}
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

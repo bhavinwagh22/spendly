@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics — Coming Soon · Spendly{% endblock %}
+
+{% block content %}
+
+<section class="coming-soon">
+    <div class="coming-soon-inner">
+
+        {# ---------- message ---------- #}
+        <div class="coming-soon-message">
+            <div class="hero-badge cs-badge reveal d1">
+                <span class="cs-status-dot" aria-hidden="true"></span>
+                Coming soon
+            </div>
+            <h1 class="cs-title reveal d2">
+                This feature is on<br>
+                <em>the way</em>
+            </h1>
+            <p class="cs-subtitle reveal d3">
+                This feature isn&rsquo;t available yet. You can still track
+                and review your expenses from the dashboard.
+            </p>
+            <div class="cs-actions reveal d4">
+                <a href="{{ url_for('profile') }}" class="btn-primary"><span aria-hidden="true">&larr;</span> Back to dashboard</a>
+                <a href="{{ url_for('add_expense') }}" class="btn-ghost">Add an expense</a>
+            </div>
+        </div>
+
+        {# ---------- planned features ---------- #}
+        <div class="coming-soon-features">
+            <p class="feature-kicker reveal d4">Planned for Analytics</p>
+            <div class="feature-card reveal d5">
+                <div class="feature-icon">&#9207;</div>
+                <h3 class="feature-title">Spending trends</h3>
+                <p class="feature-body">
+                    See how your expenses move month over month,
+                    with projections so you&rsquo;re never surprised by the total.
+                </p>
+            </div>
+            <div class="feature-card reveal d5">
+                <div class="feature-icon">&#9678;</div>
+                <h3 class="feature-title">Category insights</h3>
+                <p class="feature-body">
+                    Deeper breakdowns of where your money goes &mdash;
+                    spot the categories quietly eating your budget.
+                </p>
+            </div>
+            <div class="feature-card reveal d6">
+                <div class="feature-icon">&#8377;</div>
+                <h3 class="feature-title">Budget alerts</h3>
+                <p class="feature-body">
+                    Set a limit per category and get a nudge
+                    before you overspend, not after.
+                </p>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}
